@@ -1,0 +1,77 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111827;color:white;overscroll-behavior:none}
+button,.item{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;background:#111827}
+.game{height:calc(100vh - 48px);height:calc(100dvh - 48px);display:flex;direction:rtl}
+.sidebar{width:260px;flex-shrink:0;background:#f8fafc;color:#172033;padding:10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.room-title{text-align:center;font-size:20px;font-weight:bold}
+.list-title{text-align:center;font-size:15px}
+.items{display:flex;flex-direction:column;gap:7px}
+.item{width:100%;text-align:right;background:#e2e8f0;color:#172033;padding:10px;border-radius:9px;font-size:15px;display:flex;align-items:center;gap:8px;border:2px solid transparent}
+.item.done{background:#dcfce7;border-color:#22c55e;color:#166534}
+.check{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.done .check{background:#22c55e;color:white}
+.item-text{flex:1}
+.english{display:block;direction:ltr;text-align:left;font-size:12px;color:#475569;margin-top:3px}
+.done .english{color:#166534}
+.controls{display:flex;flex-direction:column;gap:8px}
+button{border:0;border-radius:9px;padding:12px;font-size:16px;font-weight:bold;cursor:pointer}
+.help{background:#facc15;color:#422006}
+.instructions{background:#38bdf8;color:#082f49}
+.next{background:#22c55e;color:#052e16;display:none}
+.restart{background:#7c3aed;color:white;display:none}
+.message{background:#e0e7ff;color:#172033;padding:9px;border-radius:8px;text-align:center;font-size:14px;min-height:40px}
+.scene-area{flex:1;min-width:0;min-height:0;position:relative;background:#111;overflow:hidden;container-type:size}
+/* במה ביחס 3:2 קבוע כדי שהתמונה לא תימתח */
+.stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;width:min(100cqw,calc(100cqh * 1000 / 667));height:min(100cqh,calc(100cqw * 667 / 1000))}
+#photo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#hotspots{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.hotspot{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;pointer-events:all;touch-action:none}
+#hotspots{outline:none}
+#hotspots:focus-visible{outline:3px solid #38bdf8;outline-offset:-3px}
+#kbdCursor{display:none;pointer-events:none}
+#hotspots:focus-visible #kbdCursor{display:inline}
+.hotspot.hint{fill:#facc1530;stroke:#facc15;stroke-width:7;filter:drop-shadow(0 0 9px #facc15)}
+.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:10;padding:15px}
+.dialog{background:white;color:#172033;padding:24px;border-radius:16px;max-width:450px;width:100%;text-align:center;line-height:1.7}
+.dialog button{background:#4338ca;color:white;margin-top:12px}
+.startup-notice{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;background:#111827;color:white;text-align:center;font-size:18px;line-height:1.6}
+.startup-notice[hidden]{display:none}
+.startup-notice code{background:#1f2937;padding:2px 6px;border-radius:4px}
+
+@media(max-width:650px){
+ html,body{height:100%;height:100dvh}
+ header{height:42px;min-height:42px;font-size:18px;padding:0 6px}
+ .game{height:calc(100vh - 42px);height:calc(100dvh - 42px);min-height:0;flex-direction:column}
+ .scene-area{order:1;flex:1 1 auto;width:100%;height:auto;min-height:0}
+ .sidebar{order:2;width:100%;height:clamp(225px,39vh,315px);height:clamp(225px,39dvh,315px);max-height:45vh;max-height:45dvh;flex:0 0 auto;padding:7px;gap:6px;overflow-y:auto;overscroll-behavior:contain}
+ .room-title{font-size:16px;line-height:1.2}
+ .list-title{font-size:12px}
+ .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:112px;overflow-y:auto;padding:1px}
+ .item{font-size:12px;padding:6px;min-height:38px;gap:5px}
+ .check{width:20px;height:20px}
+ .english{font-size:10px;margin-top:2px}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .controls button{width:100%;min-height:38px;padding:7px 4px;font-size:12px}
+ .message{min-height:30px;padding:6px;font-size:12px}
+ .dialog{max-height:85vh;max-height:85dvh;overflow-y:auto;padding:18px}
+}
+@media(max-width:380px){
+ header{font-size:16px}
+ .sidebar{height:clamp(235px,42vh,320px);height:clamp(235px,42dvh,320px);max-height:48vh;max-height:48dvh}
+ .items{max-height:105px}
+ .item{font-size:11px;padding:5px}
+ .controls button{font-size:11px}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:520px){
+ header{height:36px;min-height:36px;font-size:16px}
+ .game{height:calc(100vh - 36px);height:calc(100dvh - 36px);flex-direction:row}
+ .scene-area{order:1;flex:1 1 auto;height:100%;min-height:0}
+ .sidebar{order:2;width:225px;height:100%;max-height:none;flex:0 0 225px;padding:6px;gap:5px}
+ .room-title{font-size:15px}
+ .items{display:grid;grid-template-columns:1fr;gap:4px;max-height:none}
+ .item{font-size:11px;padding:5px}
+ .english{font-size:9px}
+ .controls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .controls button{font-size:11px;padding:6px}
+}

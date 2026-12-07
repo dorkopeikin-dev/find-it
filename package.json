@@ -1,0 +1,19 @@
+{
+  "name": "find-it",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FIND IT – a bilingual (Hebrew/English) find-the-objects game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open /find-it.html",
+    "build": "vite build",
+    "preview": "vite preview --open /find-it.html",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
