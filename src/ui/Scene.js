@@ -8,6 +8,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  */
 export class Scene {
   static HINT_MS = 1800;
+  static FEEDBACK_MS = 650;
 
   /**
    * @param {{photo:HTMLImageElement, svg:SVGSVGElement}} elements
@@ -31,8 +32,34 @@ export class Scene {
     });
   }
 
-  setImage(url) {
+  /** @param {string} url @param {string} [alt] description for screen readers */
+  setImage(url, alt = "") {
+    this.photo.alt = alt;
+    this.photo.style.visibility = "visible";
     this.photo.src = url;
+  }
+
+  /** Hides a photo that failed to load, so the browser doesn't draw a broken-image icon and alt text. */
+  markImageFailed() {
+    this.photo.alt = "";
+    this.photo.style.visibility = "hidden";
+  }
+
+  /**
+   * Brief ring at the selected point: green when something was found, red on a miss,
+   * yellow when the tap matched two objects. Players on phones look at the photo, not the message line.
+   * @param {"hit"|"miss"|"ambiguous"} kind
+   */
+  showFeedback(x, y, kind) {
+    const ring = this.svg.ownerDocument.createElementNS(SVG_NS, "circle");
+    ring.setAttribute("cx", x);
+    ring.setAttribute("cy", y);
+    ring.setAttribute("r", "28");
+    ring.setAttribute("class", "tap-feedback " + kind);
+    ring.setAttribute("aria-hidden", "true");
+    this.svg.insertBefore(ring, this.cursor.element);
+    setTimeout(() => ring.remove(), Scene.FEEDBACK_MS);
+    return ring;
   }
 
   setVisible(visible) {

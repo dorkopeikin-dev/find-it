@@ -26,20 +26,21 @@
 <div class="game">
  <aside class="sidebar">
   <div class="room-title" id="roomTitle"></div>
-  <div class="list-title">מצאו את החפצים שבתמונה | Find the objects</div>
+  <div class="list-title" data-bilingual>מצאו את החפצים שבתמונה | Find the objects</div>
   <div class="items" id="items"></div>
-  <div class="message" id="message" role="status" aria-live="polite">בהצלחה! Good luck!</div>
+  <div class="message" id="message" role="status" aria-live="polite"></div>
   <div class="controls">
-   <button class="help" id="helpBtn" type="button">💡 עזרה | Help</button>
-   <button class="instructions" id="instructionsBtn" type="button">📖 הוראות | Instructions</button>
-   <button class="next" id="next" type="button">החדר הבא | Next ➜</button>
-   <button class="restart" id="restart" type="button">לשחק מהתחלה | Play Again</button>
+   <button class="help" id="helpBtn" type="button" data-bilingual>💡 עזרה | Help</button>
+   <button class="instructions" id="instructionsBtn" type="button" data-bilingual>📖 הוראות | Instructions</button>
+   <button class="rooms" id="roomsBtn" type="button" aria-haspopup="dialog" data-bilingual>🗺️ חדרים | Rooms</button>
+   <button class="next" id="next" type="button" data-bilingual>החדר הבא | Next ➜</button>
+   <button class="restart" id="restart" type="button" data-bilingual>לשחק מהתחלה | Play Again</button>
   </div>
  </aside>
 
  <main class="scene-area">
   <div class="stage">
-   <img id="photo" alt="Room">
+   <img id="photo" alt="">
    <svg id="hotspots" viewBox="0 0 1000 667" preserveAspectRatio="none" tabindex="0" role="application" aria-label="תמונת החדר: חצים להזזת הסמן, Enter לבחירה | Room photo: arrow keys move the cursor, Enter selects"></svg>
   </div>
  </main>
@@ -47,9 +48,17 @@
 
 <div class="overlay" id="overlay">
  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
-  <h2 id="dialogTitle">הוראות המשחק | Game Instructions</h2>
+  <h2 id="dialogTitle" data-bilingual>הוראות המשחק | Game Instructions</h2>
   <div id="dialogText"></div>
-  <button id="closeDialog" type="button">סגור | Close</button>
+  <button id="closeDialog" type="button" data-bilingual>סגור | Close</button>
+ </div>
+</div>
+
+<div class="overlay" id="roomMenu">
+ <div class="dialog room-dialog" role="dialog" aria-modal="true" aria-labelledby="roomMenuTitle">
+  <h2 id="roomMenuTitle" data-bilingual>בחרו חדר | Choose a room</h2>
+  <div class="room-list" id="roomList"></div>
+  <button id="closeRoomMenu" type="button" data-bilingual>סגור | Close</button>
  </div>
 </div>
 </body>

@@ -27,11 +27,16 @@ npm install
 ```sh
 npm test            # run once
 npm run test:watch  # re-run on save
+npm run test:e2e    # layout checks in a real browser (first time: npx playwright install chromium)
 ```
 
 The suite covers the game rules, every room's zone data (zones inside the photo, every object
 reachable, no ambiguous spots), each UI component, the whole page, and the single-file build.
-It runs on every push and pull request via GitHub Actions.
+The browser tests (`e2e/`) load the page at phone, small-phone, landscape, tablet and desktop
+sizes and check that nothing scrolls sideways, the photo stays 3:2 on screen, buttons and the
+message stay visible and finger-sized, every item can be seen, English lines up under Hebrew,
+and the Next button appears on screen after a room is finished.
+Both run on every push and pull request via GitHub Actions.
 
 ## Layout
 

@@ -1,3 +1,5 @@
+import { setBilingual } from "./bilingual.js";
+
 /** The status line under the item list. */
 export class MessageBar {
   /** @param {HTMLElement} element */
@@ -5,8 +7,9 @@ export class MessageBar {
     this.element = element;
   }
 
+  /** @param {string} text "עברית | English" */
   show(text) {
-    this.element.textContent = text;
+    setBilingual(this.element, text);
   }
 
   get text() {

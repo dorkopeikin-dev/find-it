@@ -2,13 +2,19 @@ import { HitTester } from "./HitTester.js";
 
 /**
  * Game rules and state, with no DOM access.
- * Tracks the current room, which items were found, hint rotation and winning.
+ * Tracks the current room, which items were found, which rooms are finished,
+ * hint rotation and winning. Rooms come up in random order; the player can
+ * skip a room or jump to any room, and wins once every room is finished.
  */
 export class Game {
-  /** @param {Array<{name:string, image:string, items:Array<{id:string, he:string, en:string, zones:number[][]}>}>} rooms */
-  constructor(rooms) {
+  /**
+   * @param {Array<{name:string, image:string, items:Array<{id:string, he:string, en:string, zones:number[][]}>}>} rooms
+   * @param {{random?: () => number}} [options] random source in [0, 1); tests pass a fixed one
+   */
+  constructor(rooms, { random = Math.random } = {}) {
     if (!rooms.length) throw new Error("Game needs at least one room");
     this.rooms = rooms;
+    this.random = random;
     this.restart();
   }
 
@@ -16,22 +22,24 @@ export class Game {
     return this.rooms[this.roomIndex];
   }
 
-  get roomNumber() {
-    return this.roomIndex + 1;
-  }
-
   get roomCount() {
     return this.rooms.length;
   }
 
-  get isLastRoom() {
-    return this.roomIndex === this.rooms.length - 1;
+  /** How many rooms have been finished (all items found at least once). */
+  get completedCount() {
+    return this.completed.size;
   }
 
+  isRoomDone(index) {
+    return this.completed.has(index);
+  }
+
+  /** Starts over: forgets finished rooms and enters a random room. */
   restart() {
-    this.roomIndex = 0;
+    this.completed = new Set();
     this.won = false;
-    this.#enterRoom();
+    this.#enter(this.#pick(this.rooms.map((_, i) => i)));
   }
 
   remainingItems() {
@@ -62,7 +70,9 @@ export class Game {
 
     this.found.add(id);
     this.hintPosition = 0;
-    return { type: "found", item, roomComplete: this.isRoomComplete() };
+    const roomComplete = this.isRoomComplete();
+    if (roomComplete) this.completed.add(this.roomIndex);
+    return { type: "found", item, roomComplete };
   }
 
   /** Next unfound item to hint at, cycling through them; null when the room is done. */
@@ -74,21 +84,50 @@ export class Game {
     return item;
   }
 
+  /** Unfinished rooms other than the current one: where Next/Skip can go. */
+  #otherUnfinishedRooms() {
+    return this.rooms.map((_, i) => i).filter((i) => i !== this.roomIndex && !this.completed.has(i));
+  }
+
+  /** True when there is another unfinished room to skip to. */
+  get canSkip() {
+    return !this.won && !this.isRoomComplete() && this.#otherUnfinishedRooms().length > 0;
+  }
+
   /**
-   * Moves to the next room, or marks the game as won after the last one.
-   * @returns {"room" | "won"}
+   * Moves to a random unfinished room (finished or not, the current room can be left),
+   * or marks the game as won when every room is finished.
+   * @returns {"room" | "won" | "stay"} "stay" when the current room is the only unfinished one
    */
   nextRoom() {
-    if (this.isLastRoom) {
+    const choices = this.#otherUnfinishedRooms();
+    if (choices.length) {
+      this.#enter(this.#pick(choices));
+      return "room";
+    }
+    if (this.completed.size === this.rooms.length) {
       this.won = true;
       return "won";
     }
-    this.roomIndex++;
-    this.#enterRoom();
-    return "room";
+    return "stay";
   }
 
-  #enterRoom() {
+  /** Jumps to a specific room (it starts fresh, even if it was finished before). */
+  goToRoom(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.rooms.length) {
+      throw new RangeError("No room " + index);
+    }
+    this.won = false;
+    this.#enter(index);
+  }
+
+  #pick(indices) {
+    const i = Math.floor(this.random() * indices.length);
+    return indices[Math.min(Math.max(i, 0), indices.length - 1)];
+  }
+
+  #enter(index) {
+    this.roomIndex = index;
     this.found = new Set();
     this.hintPosition = 0;
     this.hitTester = new HitTester(this.room.items);

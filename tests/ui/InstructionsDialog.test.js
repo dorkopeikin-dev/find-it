@@ -20,8 +20,8 @@ describe("InstructionsDialog", () => {
     expect(dialog.isOpen).toBe(true);
     const text = document.getElementById("dialogText").textContent;
     expect(text).toContain("Click the objects in the picture");
-    expect(text).toContain("There are 7 rooms!");
-    expect(text).toContain("יש במשחק 7 חדרים!");
+    expect(text).toContain("There are 7 rooms");
+    expect(text).toContain("יש במשחק 7 חדרים");
   });
 
   it("marks English lines left-to-right so punctuation isn't flipped", () => {

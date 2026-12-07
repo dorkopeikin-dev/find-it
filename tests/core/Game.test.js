@@ -5,11 +5,12 @@ import { TEST_ROOMS } from "../fixtures.js";
 describe("Game", () => {
   let game;
   beforeEach(() => {
-    game = new Game(TEST_ROOMS);
+    // random() = 0 always picks the first candidate, so the order is predictable.
+    game = new Game(TEST_ROOMS, { random: () => 0 });
   });
 
-  it("starts in the first room with nothing found", () => {
-    expect(game.roomNumber).toBe(1);
+  it("starts in a room with nothing found", () => {
+    expect(game.roomIndex).toBe(0);
     expect(game.roomCount).toBe(2);
     expect(game.found.size).toBe(0);
     expect(game.won).toBe(false);
@@ -72,26 +73,91 @@ describe("Game", () => {
   });
 
   describe("rooms", () => {
-    it("moves to the next room and resets progress", () => {
+    const finishRoom = (g) => g.remainingItems().forEach((item) => g.find(item.id));
+
+    it("can skip an unfinished room, which resets progress", () => {
       game.find("lamp");
+      expect(game.canSkip).toBe(true);
       expect(game.nextRoom()).toBe("room");
-      expect(game.roomNumber).toBe(2);
+      expect(game.roomIndex).toBe(1);
       expect(game.found.size).toBe(0);
+      expect(game.completedCount).toBe(0);
       expect(game.selectAt(250, 250).item.id).toBe("mug");
     });
 
-    it("wins after the last room", () => {
-      game.nextRoom();
-      expect(game.isLastRoom).toBe(true);
+    it("counts a room as finished once all its items are found", () => {
+      finishRoom(game);
+      expect(game.completedCount).toBe(1);
+      expect(game.isRoomDone(0)).toBe(true);
+      expect(game.isRoomDone(1)).toBe(false);
+    });
+
+    it("only wins when every room is finished, not when rooms are skipped", () => {
+      game.nextRoom(); // skip room A
+      finishRoom(game); // finish room B
+      expect(game.nextRoom()).toBe("room"); // back to the skipped room A
+      expect(game.roomIndex).toBe(0);
+      expect(game.won).toBe(false);
+      finishRoom(game);
       expect(game.nextRoom()).toBe("won");
       expect(game.won).toBe(true);
     });
 
-    it("restarts from the first room", () => {
+    it("stays put when the current room is the only unfinished one", () => {
       game.nextRoom();
+      finishRoom(game);
+      game.nextRoom(); // room A, the last unfinished room
+      expect(game.canSkip).toBe(false);
+      expect(game.nextRoom()).toBe("stay");
+      expect(game.roomIndex).toBe(0);
+    });
+
+    it("picks the next room at random among unfinished ones", () => {
+      const rooms = ["a", "b", "c", "d"].map((name) => ({ name, image: "x", items: [{ id: name, he: name, en: name, zones: [[0, 0, 100, 100]] }] }));
+      const rolls = [0, 0.99, 0.4];
+      const random = () => rolls.shift();
+      const g = new Game(rooms, { random });
+      expect(g.roomIndex).toBe(0); // start: 0 → first of [a,b,c,d]
+      finishRoom(g);
+      g.nextRoom(); // 0.99 → last of [b,c,d]
+      expect(g.roomIndex).toBe(3);
+      g.nextRoom(); // 0.4 → middle of [b,c] (d skipped, so it stays unfinished but is current)
+      expect(g.roomIndex).toBe(1);
+    });
+
+    it("never repeats the current room or a finished one", () => {
+      const rooms = ["a", "b", "c"].map((name) => ({ name, image: "x", items: [{ id: name, he: name, en: name, zones: [[0, 0, 100, 100]] }] }));
+      const g = new Game(rooms); // real Math.random
+      const seen = [g.roomIndex];
+      finishRoom(g);
+      while (g.nextRoom() === "room") {
+        expect(seen).not.toContain(g.roomIndex);
+        seen.push(g.roomIndex);
+        finishRoom(g);
+      }
+      expect(seen.sort()).toEqual([0, 1, 2]);
+      expect(g.won).toBe(true);
+    });
+
+    it("jumps to any room, including a finished one, and leaves the won state", () => {
+      finishRoom(game);
+      game.nextRoom();
+      finishRoom(game);
+      expect(game.nextRoom()).toBe("won");
+      game.goToRoom(0);
+      expect(game.won).toBe(false);
+      expect(game.roomIndex).toBe(0);
+      expect(game.found.size).toBe(0);
+      expect(game.completedCount).toBe(2);
+      expect(() => game.goToRoom(5)).toThrow(RangeError);
+    });
+
+    it("restart forgets finished rooms", () => {
+      finishRoom(game);
       game.nextRoom();
       game.restart();
-      expect(game.roomNumber).toBe(1);
+      expect(game.completedCount).toBe(0);
+      expect(game.roomIndex).toBe(0);
       expect(game.won).toBe(false);
     });
   });

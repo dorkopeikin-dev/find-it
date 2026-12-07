@@ -104,6 +104,23 @@ describe("Scene", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it("sets the photo's alt text", () => {
+    scene.setImage("https://example.test/a.jpg", "הסלון | Living Room");
+    expect(photo.alt).toBe("הסלון | Living Room");
+    expect(photo.getAttribute("src")).toBe("https://example.test/a.jpg");
+  });
+
+  it("shows a short-lived feedback ring under the keyboard cursor", () => {
+    scene.renderZones(zones);
+    const ring = scene.showFeedback(120, 80, "miss");
+    expect(ring.getAttribute("class")).toBe("tap-feedback miss");
+    expect([ring.getAttribute("cx"), ring.getAttribute("cy")]).toEqual(["120", "80"]);
+    expect(ring.nextSibling).toBe(scene.cursor.element);
+
+    vi.advanceTimersByTime(Scene.FEEDBACK_MS);
+    expect(svg.querySelector(".tap-feedback")).toBeNull();
+  });
+
   it("shows and hides the photo layer", () => {
     scene.setVisible(false);
     expect(photo.style.display).toBe("none");
