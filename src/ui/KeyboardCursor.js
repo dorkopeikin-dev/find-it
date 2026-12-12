@@ -22,9 +22,10 @@ export class KeyboardCursor {
     this.element = doc.createElementNS(SVG_NS, "g");
     this.element.setAttribute("id", "kbdCursor");
     this.element.innerHTML =
-      '<circle r="22" fill="none" stroke="#000" stroke-width="7"/>' +
-      '<circle r="22" fill="none" stroke="#38bdf8" stroke-width="4"/>' +
-      '<path d="M-34 0H-12M12 0H34M0 -34V-12M0 12V34" stroke="#38bdf8" stroke-width="4"/>';
+      // Colours come from styles.css tokens (a dark halo keeps the sky-blue ring visible on light photos).
+      '<circle class="kbd-halo" r="22" fill="none" stroke-width="7"/>' +
+      '<circle class="kbd-ring" r="22" fill="none" stroke-width="4"/>' +
+      '<path class="kbd-ring" d="M-34 0H-12M12 0H34M0 -34V-12M0 12V34" stroke-width="4"/>';
     this.#place();
   }
 

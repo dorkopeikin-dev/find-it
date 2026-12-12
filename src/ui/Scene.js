@@ -1,6 +1,24 @@
 import { KeyboardCursor } from "./KeyboardCursor.js";
+import { SCENE_WIDTH } from "../core/geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * "<name>-1600.webp" photos also ship as "<name>-800.webp"; offer both so phones
+ * download the small one. Other URLs are used as they are.
+ */
+export function srcsetFor(url) {
+  const match = /^(.*)-1600\.webp$/.exec(url);
+  return match ? `${match[1]}-800.webp 800w, ${url} 1600w` : "";
+}
+
+function applySources(img, url) {
+  // srcset before src, so the browser never starts fetching the wrong size.
+  const srcset = srcsetFor(url);
+  if (srcset) img.srcset = srcset;
+  else img.removeAttribute("srcset");
+  img.src = url;
+}
 
 /**
  * The room photo plus the invisible SVG layer that receives clicks,
@@ -9,6 +27,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export class Scene {
   static HINT_MS = 1800;
   static FEEDBACK_MS = 650;
+  /** A fingertip covers ~10mm; a tap this many CSS px off an object still finds it. */
+  static TOUCH_TOLERANCE_PX = 12;
 
   /**
    * @param {{photo:HTMLImageElement, svg:SVGSVGElement}} elements
@@ -20,11 +40,15 @@ export class Scene {
     this.hintTimer = null;
     this.cursor = new KeyboardCursor(svg.ownerDocument, onSelect);
 
-    photo.addEventListener("error", () => onImageError());
+    photo.addEventListener("load", () => photo.classList.remove("loading"));
+    photo.addEventListener("error", () => {
+      photo.classList.remove("loading");
+      onImageError();
+    });
 
     svg.addEventListener("click", (event) => {
       const point = this.clientToScene(event.clientX, event.clientY);
-      if (point) onSelect(point.x, point.y);
+      if (point) onSelect(point.x, point.y, this.touchTolerance(event));
     });
 
     svg.addEventListener("keydown", (event) => {
@@ -36,7 +60,23 @@ export class Scene {
   setImage(url, alt = "") {
     this.photo.alt = alt;
     this.photo.style.visibility = "visible";
-    this.photo.src = url;
+    applySources(this.photo, url);
+    // Until the new photo arrives, hide the old one: its objects don't match the new list.
+    this.photo.classList.toggle("loading", !this.photo.complete);
+  }
+
+  /**
+   * Starts downloading a photo that will be needed soon (the next room), at the same
+   * size the visible photo would pick, so switching rooms shows it straight away.
+   */
+  preload(url) {
+    if (!url || this.preloaded?.dataset.url === url) return;
+    const img = this.photo.ownerDocument.createElement("img");
+    img.decoding = "async";
+    img.sizes = this.photo.sizes;
+    img.dataset.url = url;
+    applySources(img, url);
+    this.preloaded = img; // keep a reference so the download isn't dropped
   }
 
   /** Hides a photo that failed to load, so the browser doesn't draw a broken-image icon and alt text. */
@@ -101,6 +141,21 @@ export class Scene {
     clearTimeout(this.hintTimer);
     this.hintTimer = null;
     this.svg.querySelectorAll(".hint").forEach((el) => el.classList.remove("hint"));
+  }
+
+  /**
+   * How far (scene units) a finger tap may land outside an object and still count:
+   * TOUCH_TOLERANCE_PX on screen, whatever the photo's size. 0 for mouse and pen.
+   */
+  touchTolerance(event) {
+    // pointerType is on click events in current browsers; older ones fall back to the device's main pointer.
+    // A click with pointerType "" wasn't made by a pointer (keyboard, assistive tech): exact.
+    const touch = "pointerType" in event
+      ? event.pointerType === "touch"
+      : !!this.svg.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches;
+    if (!touch) return 0;
+    const width = this.svg.getBoundingClientRect().width;
+    return width > 0 ? (Scene.TOUCH_TOLERANCE_PX * SCENE_WIDTH) / width : 0;
   }
 
   /** Converts a mouse position to scene coordinates; null if the SVG has no layout. */

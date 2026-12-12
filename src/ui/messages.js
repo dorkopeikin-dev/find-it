@@ -14,7 +14,9 @@ export const MSG = {
   /** Room name plus how many rooms are finished so far. */
   roomTitle: (room, finished, count) => room.name + " (✓ " + finished + "/" + count + ")",
   wonTitle: "ניצחתם! | You won!",
-  wonMessage: (count) => "סיימתם את כל " + count + " החדרים! | You completed all " + count + " rooms!",
+  /** @param {string} time e.g. "12:34" */
+  wonMessage: (count, time) =>
+    "סיימתם את כל " + count + " החדרים בזמן " + time + "! | You completed all " + count + " rooms in " + time + "!",
 };
 
 /** Instruction steps as [Hebrew, English] pairs. */
@@ -27,6 +29,7 @@ export function instructionSteps(roomCount) {
     ["5. בכפתור 🗺️ חדרים בוחרים חדר מסוים.", "Use 🗺️ Rooms to pick a specific room."],
     ["6. אפשר לשחק גם בטלפון בעזרת נגיעה בחפצים.", "On a phone, tap the objects to find them."],
     ["7. במקלדת: חצים מזיזים את הסמן על התמונה, Enter בוחר.", "Keyboard: arrow keys move the cursor on the photo, Enter selects."],
+    ["8. הטיימר סופר כמה זמן לוקח לכם לסיים את כל החדרים.", "The timer counts how long you take to finish every room."],
     ["יש במשחק " + roomCount + " חדרים – סיימו את כולם כדי לנצח!", "There are " + roomCount + " rooms – finish them all to win!"],
   ];
 }

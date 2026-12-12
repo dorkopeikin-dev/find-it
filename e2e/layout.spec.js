@@ -30,6 +30,43 @@ const box = async (locator) => {
   return b;
 };
 
+test.describe("photo downloads", () => {
+  test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
+
+  test("a phone gets the small photo and the next room is fetched ahead", async ({ page }) => {
+    const photos = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/rooms/")) photos.push(req.url().split("/").pop());
+    });
+    await page.goto("/find-it.html");
+    await expect.poll(() => page.locator("#photo").evaluate((img) => img.complete && img.currentSrc)).toMatch(/-800\.webp$/);
+    await expect.poll(() => photos.length).toBe(2); // current + next room
+    expect(photos.every((name) => name.endsWith("-800.webp"))).toBe(true);
+
+    await page.locator("#next").click();
+    const shown = await page.locator("#photo").evaluate((img) => img.currentSrc.split("/").pop());
+    expect(shown).toBe(photos[1]);
+  });
+});
+
+test.describe("touch", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("a finger tap just beside a small object still finds it; a mouse click there doesn't", async ({ page }) => {
+    await page.goto("/find-it.html");
+    await page.locator("#roomsBtn").tap();
+    await page.locator("#roomList .room-choice", { hasText: "Dining Room" }).tap();
+    const vase = await box(page.locator('#hotspots .hotspot[data-id="vase"]'));
+    const beside = { x: vase.x - 6, y: vase.y + vase.height / 2 }; // 6px left of the vase
+
+    await page.mouse.click(beside.x, beside.y);
+    await expect(page.locator("#message bdi.en")).not.toContainText("Vase");
+
+    await page.touchscreen.tap(beside.x, beside.y);
+    await expect(page.locator("#message bdi.en")).toContainText("Vase");
+  });
+});
+
 for (const vp of VIEWPORTS) {
   test.describe(`${vp.name} ${vp.width}×${vp.height}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
@@ -96,7 +133,8 @@ for (const vp of VIEWPORTS) {
 
       const last = choices.last();
       await last.scrollIntoViewIfNeeded();
-      await expect(last).toBeInViewport({ ratio: 1 });
+      // 0.99: the menu scrolls, and its edge can clip a fraction of a pixel.
+      await expect(last).toBeInViewport({ ratio: 0.99 });
       const name = await last.locator("bdi.en").textContent();
       await last.click();
       await expect(page.locator("#roomMenu")).toBeHidden();

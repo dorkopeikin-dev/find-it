@@ -1,130 +1,181 @@
 *{box-sizing:border-box}
 
+/* ── Rubik (self-hosted, variable 400–700): rounded and friendly, with Hebrew and Latin ── */
+@font-face{font-family:"Rubik";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/rubik-hebrew.woff2") format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Rubik";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/rubik-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rubik";font-style:normal;font-weight:400 700;font-display:swap;src:url("fonts/rubik-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* ── Colour tokens (named in DESIGN.md). Change colours here, not in the rules below. ── */
+:root{
+ --night:#111827;--night-raised:#1f2937;--stage:#111111;--scrim:#000000bb;--white:#ffffff;
+ --paper:#f8fafc;--paper-sunken:#e2e8f0;--paper-line:#cbd5e1;--slate:#94a3b8;
+ --ink:#172033;--ink-muted:#475569;
+ --leaf:#22c55e;--leaf-soft:#dcfce7;--leaf-ink:#166534;--leaf-dark:#14532d;--leaf-deep:#052e16;
+ --sun:#facc15;--sun-wash:#facc1530;--sun-ink:#422006;--sky:#38bdf8;--sky-ink:#082f49;
+ --indigo:#4338ca;--indigo-soft:#e0e7ff;--violet:#7c3aed;--alarm:#ef4444;--focus:#2563eb;
+ --radius-control:9px;--radius-panel:16px;
+}
 /* ── Page frame: header + game fill the screen, clear of notches and the home bar ── */
-html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111827;color:white;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Rubik",Arial,sans-serif;background:var(--night);color:var(--white);overscroll-behavior:none}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;
  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-header{flex:none;min-height:48px;padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:bold;background:#111827}
+header{flex:none;min-height:48px;padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.5rem;font-weight:bold;background:var(--night)}
+header h1{margin:0;font:inherit}
+/* Read by screen readers, not shown */
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
 /* RTL: the sidebar is the first child, so it sits on the right (the reading start). */
 .game{flex:1;min-height:0;display:flex}
 
 /* ── Sidebar: the item list scrolls; title, message and buttons always stay visible ── */
-.sidebar{width:260px;flex:none;min-height:0;background:#f8fafc;color:#172033;padding:10px;display:flex;flex-direction:column;gap:9px}
-.room-title{flex:none;text-align:center;font-size:20px;font-weight:bold}
-.list-title{flex:none;text-align:center;font-size:15px}
-.items{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:1px}
-.item{flex:none;width:100%;text-align:start;background:#e2e8f0;color:#172033;padding:10px;border-radius:9px;font-size:15px;display:flex;align-items:center;gap:8px;border:2px solid transparent}
-.item.done{background:#dcfce7;border-color:#22c55e;color:#166534}
-.check{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.done .check{background:#22c55e;color:white}
-.item-text{flex:1;min-width:0}
+.sidebar{width:260px;flex:none;min-height:0;background:var(--paper);color:var(--ink);padding:10px;display:flex;flex-direction:column;gap:9px}
+.room-title{flex:none;margin:0;text-wrap:balance;text-align:center;font-size:1.25rem;font-weight:bold}
+/* Game timer: quiet label, bold digits that don't jitter as they change */
+.timer{flex:none;display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:0.875rem;color:var(--ink-muted)}
+.timer-value{font-weight:bold;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.list-title{flex:none;text-align:center;font-size:0.9375rem}
+.items{list-style:none;margin:0;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:1px}
+.item{position:relative;flex:none;width:100%;text-align:start;background:var(--paper-sunken);color:var(--ink);padding:10px;border-radius:var(--radius-control);font-size:0.9375rem;display:flex;align-items:center;gap:8px;border:2px solid transparent}
+.item.done{background:var(--leaf-soft);border-color:var(--leaf);color:var(--leaf-ink)}
+.check{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:var(--paper-line);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.done .check{background:var(--leaf);color:var(--white)}
+.item-text{flex:1;min-width:0;overflow-wrap:anywhere}
 /* English stays left-to-right but lines up under the Hebrew on the row's start (right) edge */
-.english{display:block;direction:ltr;text-align:right;font-size:12px;color:#475569;margin-top:3px}
-.done .english{color:#166534}
-.message{flex:none;background:#e0e7ff;color:#172033;padding:9px;border-radius:8px;text-align:center;font-size:14px;min-height:40px}
+.english{display:block;direction:ltr;text-align:right;font-size:0.75rem;color:var(--ink-muted);margin-top:3px}
+.done .english{color:var(--leaf-ink)}
+.message{flex:none;text-wrap:balance;background:var(--indigo-soft);color:var(--ink);padding:9px;border-radius:8px;text-align:center;font-size:0.875rem;min-height:40px}
 .controls{flex:none;display:flex;flex-direction:column;gap:8px}
 
-button{border:0;border-radius:9px;padding:12px;min-height:44px;font-size:16px;font-weight:bold;cursor:pointer}
-button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-.help{background:#facc15;color:#422006}
-.instructions{background:#38bdf8;color:#082f49}
-.rooms{background:#e2e8f0;color:#172033;border:2px solid #94a3b8}
-.next{background:#22c55e;color:#052e16;display:none}
+button{font-family:inherit;border:0;border-radius:var(--radius-control);padding:12px;min-height:44px;font-size:1rem;font-weight:bold;cursor:pointer}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.help{background:var(--sun);color:var(--sun-ink)}
+.instructions{background:var(--sky);color:var(--sky-ink)}
+.rooms{background:var(--paper-sunken);color:var(--ink);border:2px solid var(--slate)}
+.next{background:var(--leaf);color:var(--leaf-deep);display:none}
 /* Skip (room not finished yet) is a quieter secondary action than Next */
-.next.skip{background:#fff;color:#14532d;border:2px solid #22c55e}
-.restart{background:#7c3aed;color:white;display:none}
+.next.skip{background:var(--white);color:var(--leaf-dark);border:2px solid var(--leaf)}
+.restart{background:var(--violet);color:var(--white);display:none}
 
 /* ── Scene: photo kept at 3:2 and centred ── */
-.scene-area{flex:1;min-width:0;min-height:0;position:relative;background:#111;overflow:hidden;container-type:size}
+.scene-area{flex:1;min-width:0;min-height:0;position:relative;background:var(--stage);overflow:hidden;container-type:size}
 .stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;width:min(100cqw,calc(100cqh * 1000 / 667));height:min(100cqh,calc(100cqw * 667 / 1000))}
 #photo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+/* Next room's photo still downloading: show the dark stage, not the previous room */
+#photo.loading{opacity:0}
 #hotspots{position:absolute;inset:0;width:100%;height:100%;z-index:2;outline:none}
-#hotspots:focus-visible{outline:3px solid #38bdf8;outline-offset:-3px}
+#hotspots:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
 .hotspot{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;pointer-events:all;touch-action:none}
-.hotspot.hint{fill:#facc1530;stroke:#facc15;stroke-width:7;filter:drop-shadow(0 0 9px #facc15)}
+.hotspot.hint{fill:var(--sun-wash);stroke:var(--sun);stroke-width:7;filter:drop-shadow(0 0 9px var(--sun))}
 #kbdCursor{display:none;pointer-events:none}
+#kbdCursor .kbd-halo{stroke:var(--night)}
+#kbdCursor .kbd-ring{stroke:var(--sky)}
 #hotspots:focus-visible #kbdCursor{display:inline}
 
 /* Ring shown where the player tapped: green = found, red = nothing there */
 .tap-feedback{fill:none;stroke-width:6;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:tap 600ms ease-out forwards}
-.tap-feedback.hit{stroke:#22c55e}
-.tap-feedback.miss{stroke:#ef4444}
-.tap-feedback.ambiguous{stroke:#facc15}
+.tap-feedback.hit{stroke:var(--leaf)}
+.tap-feedback.miss{stroke:var(--alarm)}
+.tap-feedback.ambiguous{stroke:var(--sun)}
 @keyframes tap{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.tap-feedback{animation:tap-still 600ms steps(1,end) forwards}}
 @keyframes tap-still{from{opacity:1}to{opacity:0}}
 
+/* ── Win picture: shown on the stage, in place of the photo, after the last room ── */
+.win-art{position:absolute;inset:0;z-index:3}
+.win-art[hidden]{display:none}
+.win-art svg{display:block;width:100%;height:100%}
+.win-glow{fill:var(--sun-wash)}
+.win-confetti .c-leaf{fill:var(--leaf)}
+.win-confetti .c-sky{fill:var(--sky)}
+.win-confetti .c-sun{fill:var(--sun)}
+.win-confetti .c-violet{fill:var(--violet)}
+.t-cup{fill:var(--sun)}
+.t-handle{fill:none;stroke:var(--sun);stroke-width:18;stroke-linecap:round}
+.t-shine{fill:none;stroke:var(--white);stroke-opacity:.55;stroke-width:10;stroke-linecap:round}
+.t-star{fill:var(--white)}
+.t-plinth{fill:var(--leaf-dark)}
+.win-he,.win-en{font-weight:bold;text-anchor:middle}
+.win-he{font-size:100px;fill:var(--white);direction:rtl}
+/* LTR so the "!" stays after "won" inside the RTL page */
+.win-en{font-size:56px;fill:var(--sun);direction:ltr;unicode-bidi:embed}
+.win-time{font-size:44px;font-weight:bold;text-anchor:middle;fill:var(--white);direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+.win-trophy{transform-box:fill-box;transform-origin:50% 100%;animation:win-pop 700ms cubic-bezier(.16,1,.3,1)}
+@keyframes win-pop{from{transform:scale(.8)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.win-trophy{animation:none}}
+
 /* ── Dialog and startup notice ── */
-.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:10;padding:15px}
-.dialog{background:white;color:#172033;padding:24px;border-radius:16px;max-width:450px;width:100%;max-height:85vh;max-height:85dvh;overflow-y:auto;text-align:center;line-height:1.7}
-.dialog > button{background:#4338ca;color:white;margin-top:12px}
+.overlay{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:10;padding:15px}
+.dialog{background:var(--white);color:var(--ink);padding:24px;border-radius:var(--radius-panel);max-width:450px;width:100%;max-height:85vh;max-height:85dvh;overflow-y:auto;text-align:center;line-height:1.7}
+.dialog > button{background:var(--indigo);color:var(--white);margin-top:12px}
 .dialog h2{margin:0 0 12px}
 /* Room picker: a grid of rooms; finished ones ticked green, the current one outlined */
 .room-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;text-align:start;line-height:1.3}
-.room-choice{display:flex;align-items:center;gap:8px;width:100%;text-align:start;background:#e2e8f0;color:#172033;font-size:14px;padding:8px 10px;border:2px solid transparent}
-.room-choice.done{background:#dcfce7;color:#166534}
-.room-choice.done .check{background:#22c55e;color:white}
-.room-choice[aria-current="true"]{border-color:#4338ca}
-.room-choice .check{font-size:12px}
+.room-choice{display:flex;align-items:center;gap:8px;width:100%;text-align:start;background:var(--paper-sunken);color:var(--ink);font-size:0.875rem;padding:8px 10px;border:2px solid transparent}
+.room-choice.done{background:var(--leaf-soft);color:var(--leaf-ink)}
+.room-choice.done .check{background:var(--leaf);color:var(--white)}
+.room-choice[aria-current="true"]{border-color:var(--indigo)}
+.room-choice .check{font-size:0.75rem}
 .room-choice-name{flex:1;min-width:0}
-.startup-notice{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;background:#111827;color:white;text-align:center;font-size:18px;line-height:1.6}
+.startup-notice{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;background:var(--night);color:var(--white);text-align:center;font-size:1.125rem;line-height:1.6}
 .startup-notice[hidden]{display:none}
-.startup-notice code{background:#1f2937;padding:2px 6px;border-radius:4px}
+.startup-notice code{background:var(--night-raised);padding:2px 6px;border-radius:4px}
 
 /* ── Upright screens (phones, tablets held upright): photo on top at full width, sidebar below ── */
 @media(orientation:portrait){
- header{min-height:42px;font-size:18px}
+ header{min-height:42px;font-size:1.125rem}
  .game{flex-direction:column}
  .scene-area{order:-1;flex:none;width:100%;aspect-ratio:1000/667;max-height:60%}
  .sidebar{width:100%;flex:1 1 auto;padding:8px;gap:6px}
- .room-title{font-size:16px;line-height:1.2}
- .list-title{font-size:12px}
+ .room-title{font-size:1rem;line-height:1.2}
+ .timer{font-size:0.8125rem}
+ .timer-value{font-size:0.875rem}
+ .list-title{font-size:0.8125rem}
  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:5px}
- .item{font-size:13px;padding:6px 8px;min-height:44px;gap:6px}
+ .item{font-size:0.875rem;padding:6px 8px;min-height:44px;gap:6px}
  .check{width:20px;height:20px}
- .english{font-size:11px;margin-top:2px}
- .message{min-height:0;padding:7px;font-size:13px}
+ .english{font-size:0.75rem;margin-top:2px}
+ .message{min-height:0;padding:7px;font-size:0.875rem}
  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .controls .restart{grid-column:1/-1}
- .controls button{padding:8px 6px;font-size:13px}
+ .controls button{padding:8px 6px;font-size:0.875rem}
  .dialog{padding:18px}
  .room-list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
- .room-choice{font-size:13px;padding:6px 8px}
+ .room-choice{font-size:0.875rem;padding:6px 8px}
 }
 @media(orientation:portrait) and (min-width:600px){
- header{font-size:22px}
- .room-title{font-size:20px}
- .list-title{font-size:14px}
+ header{font-size:1.375rem}
+ .room-title{font-size:1.25rem}
+ .list-title{font-size:0.875rem}
  .items{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .item{font-size:15px;padding:10px}
- .english{font-size:12px}
- .message{font-size:15px;padding:9px}
+ .item{font-size:0.9375rem;padding:10px}
+ .english{font-size:0.75rem}
+ .message{font-size:0.9375rem;padding:9px}
  /* One row; visible buttons share the width whether 2 or 3 are showing */
  .controls{display:flex;flex-direction:row}
- .controls button{flex:1 1 0;font-size:15px;padding:10px}
+ .controls button{flex:1 1 0;font-size:0.9375rem;padding:10px}
 }
 @media(orientation:portrait) and (max-width:360px){
- header{font-size:16px}
- .item{font-size:12px;padding:5px 6px}
- .english{font-size:10px}
- .controls button{font-size:12px}
+ header{font-size:1rem}
+ .item{font-size:0.8125rem;padding:5px 6px}
+ .english{font-size:0.75rem}
+ .controls button{font-size:0.8125rem}
 }
 
 /* ── Short landscape screens (phones on their side): compact sidebar beside the photo ── */
 @media(orientation:landscape) and (max-height:520px){
- header{min-height:32px;font-size:15px}
+ header{min-height:32px;font-size:0.9375rem}
  .sidebar{width:230px;padding:6px;gap:5px}
- .room-title{font-size:14px;line-height:1.2}
- .list-title{font-size:11px}
+ .room-title{font-size:0.875rem;line-height:1.2}
+ .timer{font-size:0.75rem}
+ .timer-value{font-size:0.8125rem}
+ .list-title{font-size:0.75rem}
  .items{gap:4px}
- .item{font-size:12px;padding:4px 6px;gap:6px}
+ .item{font-size:0.8125rem;padding:4px 6px;gap:6px}
  .check{width:18px;height:18px}
- .english{font-size:10px;margin-top:1px}
- .message{min-height:0;padding:5px;font-size:12px}
+ .english{font-size:0.75rem;margin-top:1px}
+ .message{min-height:0;padding:5px;font-size:0.8125rem}
  .controls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
  .controls .restart{grid-column:1/-1}
- .controls button{min-height:40px;padding:4px;font-size:12px}
+ .controls button{min-height:40px;padding:4px;font-size:0.8125rem}
  .dialog{padding:14px;line-height:1.5}
 }

@@ -1,4 +1,4 @@
-import { toHitZone, containsPoint } from "./geometry.js";
+import { toHitZone, containsPoint, distanceToRect } from "./geometry.js";
 
 /**
  * Decides which item, if any, a point in scene coordinates refers to.
@@ -28,18 +28,31 @@ export class HitTester {
    * @param {number} x
    * @param {number} y
    * @param {Set<string>} [excluded] ids to ignore (already found)
+   * @param {number} [tolerance] for finger taps: a point this close (scene units) to a zone
+   *   it isn't inside still counts, for the nearest zone. 0 for mouse and keyboard.
    * @returns {{type:"miss"} | {type:"ambiguous", ids:string[]} | {type:"hit", id:string}}
    */
-  pick(x, y, excluded = new Set()) {
-    const candidates = this.activeZones(excluded)
-      .filter((zone) => containsPoint(zone, x, y))
-      .sort((a, b) => a.area - b.area);
+  pick(x, y, excluded = new Set(), tolerance = 0) {
+    const active = this.activeZones(excluded);
+    const inside = active.filter((zone) => containsPoint(zone, x, y)).sort((a, b) => a.area - b.area);
 
-    if (candidates.length === 0) return { type: "miss" };
+    if (inside.length > 0) {
+      const smallest = inside[0].area;
+      return resultFor(inside.filter((z) => Math.abs(z.area - smallest) < 1));
+    }
+    if (!(tolerance > 0)) return { type: "miss" };
 
-    const smallest = candidates[0].area;
-    const ids = [...new Set(candidates.filter((z) => Math.abs(z.area - smallest) < 1).map((z) => z.id))];
-
-    return ids.length > 1 ? { type: "ambiguous", ids } : { type: "hit", id: ids[0] };
+    const near = active
+      .map((zone) => ({ zone, distance: distanceToRect(zone, x, y) }))
+      .filter(({ distance }) => distance <= tolerance)
+      .sort((a, b) => a.distance - b.distance);
+    if (near.length === 0) return { type: "miss" };
+    // Two different objects about equally close: don't guess.
+    return resultFor(near.filter(({ distance }) => distance - near[0].distance < 1).map(({ zone }) => zone));
   }
+}
+
+function resultFor(zones) {
+  const ids = [...new Set(zones.map((z) => z.id))];
+  return ids.length > 1 ? { type: "ambiguous", ids } : { type: "hit", id: ids[0] };
 }

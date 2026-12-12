@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: FIND IT",
+  "extensions": {
+    "colorMeta": {
+      "leaf": { "role": "primary", "displayName": "Leaf Green", "canonical": "#22c55e" },
+      "sun": { "role": "primary", "displayName": "Sunflower", "canonical": "#facc15" },
+      "sky": { "role": "primary", "displayName": "Sky Blue", "canonical": "#38bdf8" },
+      "indigo": { "role": "secondary", "displayName": "Classroom Indigo", "canonical": "#4338ca" },
+      "violet": { "role": "secondary", "displayName": "Grape", "canonical": "#7c3aed" },
+      "alarm": { "role": "secondary", "displayName": "Alarm Red", "canonical": "#ef4444" },
+      "night": { "role": "neutral", "displayName": "Night", "canonical": "#111827" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f8fafc" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#172033" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "The FIND IT bar." },
+      "title": { "displayName": "Title", "purpose": "Room name and progress." },
+      "body": { "displayName": "Body", "purpose": "Item names and messages." },
+      "label": { "displayName": "Label", "purpose": "Every button." },
+      "caption": { "displayName": "Caption", "purpose": "English line under each Hebrew item." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "tap-ring", "value": "600ms ease-out", "purpose": "Tap feedback ring grows and fades; reduced motion holds it still." }
+    ],
+    "breakpoints": [
+      { "name": "portrait", "value": "(orientation: portrait)" },
+      { "name": "portrait-wide", "value": "(orientation: portrait) and (min-width: 600px)" },
+      { "name": "portrait-small", "value": "(orientation: portrait) and (max-width: 360px)" },
+      { "name": "landscape-short", "value": "(orientation: landscape) and (max-height: 520px)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Help Button",
+      "kind": "button",
+      "refersTo": "button-help",
+      "description": "Highlights the next unfound object.",
+      "html": "<button class=\"ds-btn ds-btn-help\">💡 עזרה | Help</button>",
+      "css": ".ds-btn{border:0;border-radius:9px;padding:12px;min-height:44px;font:700 16px Rubik,Arial,sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.ds-btn-help{background:#facc15;color:#422006}"
+    },
+    {
+      "name": "Next Button",
+      "kind": "button",
+      "refersTo": "button-next",
+      "description": "Moves on once the room is finished.",
+      "html": "<button class=\"ds-btn ds-btn-next\">החדר הבא | Next ➜</button>",
+      "css": ".ds-btn{border:0;border-radius:9px;padding:12px;min-height:44px;font:700 16px Rubik,Arial,sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.ds-btn-next{background:#22c55e;color:#052e16}"
+    },
+    {
+      "name": "Skip Button",
+      "kind": "button",
+      "refersTo": "button-skip",
+      "description": "Secondary: leave an unfinished room for later.",
+      "html": "<button class=\"ds-btn ds-btn-skip\">דלגו לחדר אחר | Skip room ➜</button>",
+      "css": ".ds-btn{border:0;border-radius:9px;padding:12px;min-height:44px;font:700 16px Rubik,Arial,sans-serif;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.ds-btn-skip{background:#fff;color:#14532d;border:2px solid #22c55e}"
+    },
+    {
+      "name": "Item Row",
+      "kind": "custom",
+      "refersTo": "item-row",
+      "description": "Checklist row; turns green when found.",
+      "html": "<ul class=\"ds-items\" dir=\"rtl\"><li class=\"ds-item\"><span class=\"ds-check\"></span><span>מנורה<span class=\"ds-en\">Lamp</span></span></li><li class=\"ds-item ds-done\"><span class=\"ds-check\">✓</span><span>ספה<span class=\"ds-en\">Sofa</span></span></li></ul>",
+      "css": ".ds-items{list-style:none;margin:0;padding:0;display:grid;gap:7px;font:15px Rubik,Arial,sans-serif;width:240px}.ds-item{display:flex;align-items:center;gap:8px;background:#e2e8f0;color:#172033;padding:10px;border-radius:9px;border:2px solid transparent}.ds-check{width:24px;height:24px;border-radius:50%;background:#cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:700}.ds-en{display:block;direction:ltr;text-align:right;font-size:12px;color:#475569}.ds-done{background:#dcfce7;border-color:#22c55e;color:#166534}.ds-done .ds-check{background:#22c55e;color:#fff}.ds-done .ds-en{color:#166534}"
+    },
+    {
+      "name": "Timer",
+      "kind": "custom",
+      "refersTo": "timer",
+      "description": "Game time under the room title; stops on the win screen.",
+      "html": "<div class=\"ds-timer\" dir=\"rtl\"><span>⏱️ זמן | Time</span><b dir=\"ltr\">03:25</b></div>",
+      "css": ".ds-timer{display:flex;justify-content:center;align-items:baseline;gap:8px;font:14px Rubik,Arial,sans-serif;color:#475569}.ds-timer b{font-size:16px;color:#172033;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Message Bar",
+      "kind": "custom",
+      "refersTo": "message-bar",
+      "description": "Live status line for every find, miss and hint.",
+      "html": "<div class=\"ds-message\" dir=\"rtl\">כל הכבוד! מצאתם: ספה | Great! You found: Sofa</div>",
+      "css": ".ds-message{background:#e0e7ff;color:#172033;padding:9px;border-radius:8px;text-align:center;font:14px Rubik,Arial,sans-serif;max-width:260px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Treasure Hunt",
+    "overview": "FIND IT is a search game for families: the room photo is the playing field and everything else is the treasure map beside it. The interface stays out of the photo. It sits in a pale paper sidebar on the reading side (right, for Hebrew), with chunky, colour-coded buttons that a child can tell apart without reading. Every find is celebrated in three places at once: a green ring where you tapped, a green tick on the list, and a line in the message bar.",
+    "keyCharacteristics": [
+      "Photo first: kept at exactly 3:2, never covered by controls.",
+      "One colour per action, the same everywhere (sun = Help, sky = Instructions, leaf = Next/found).",
+      "Hebrew/English pairs, Hebrew on the reading start, English lined up under or after it.",
+      "Flat surfaces. Depth comes from the dark frame against light paper, not from shadows.",
+      "Touch-sized: every control is at least 44px tall (40px on short landscape phones)."
+    ],
+    "rules": [
+      { "name": "The One Colour Per Action Rule", "body": "Each action keeps its colour everywhere it appears. Yellow never means \"next\", and green never means \"help\".", "section": "colors" },
+      { "name": "The Red Is Only Wrong Rule", "body": "Alarm red appears only as the miss ring. Never use it for buttons or decoration.", "section": "colors" },
+      { "name": "The Tinted Ink Rule", "body": "Text on a coloured surface uses that hue's own dark ink (sun-ink on sun, leaf-ink on leaf-soft), never grey. Every pair meets WCAG AA (4.5:1); most are above 6:1.", "section": "colors" },
+      { "name": "The Hebrew Leads Rule", "body": "In every pair, Hebrew comes first and English follows, isolated in its own LTR span marked lang=\"en\".", "section": "typography" },
+      { "name": "The Flat Paper Rule", "body": "Panels never cast shadows. If something needs to stand forward, it gets a scrim behind it or a coloured border.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do define new colours as tokens in the :root block of styles.css and use var(--token).",
+      "Do keep every control at least 44px tall (40px on short landscape phones).",
+      "Do write new text as \"עברית | English\" and render it with setBilingual.",
+      "Do keep room photos at exactly 3:2 (1600×1067 and 800×534 WebP)."
+    ],
+    "donts": [
+      "Don't put controls or text over the photo.",
+      "Don't add shadows to panels or buttons (The Flat Paper Rule).",
+      "Don't reuse an action colour for a different action (The One Colour Per Action Rule).",
+      "Don't use grey text on a coloured surface (The Tinted Ink Rule)."
+    ]
+  }
+}

@@ -10,7 +10,7 @@ const items = [
 describe("ItemList", () => {
   let el, list;
   beforeEach(() => {
-    el = document.createElement("div");
+    el = document.createElement("ul");
     list = new ItemList(el);
   });
 
@@ -22,14 +22,24 @@ describe("ItemList", () => {
     expect(rows[0].querySelector(".english").textContent).toBe("Lamp");
   });
 
-  it("marks found items with a check", () => {
+  it("renders list items so screen readers announce a list", () => {
+    list.render(items, new Set());
+    expect([...el.children].every((row) => row.tagName === "LI")).toBe(true);
+    expect(el.querySelector(".english").lang).toBe("en");
+  });
+
+  it("marks found items with a check and says so in words", () => {
     list.render(items, new Set(["sofa"]));
     const sofa = el.querySelector('[data-id="sofa"]');
     const lamp = el.querySelector('[data-id="lamp"]');
     expect(sofa.classList.contains("done")).toBe(true);
     expect(sofa.querySelector(".check").textContent).toBe("✓");
+    expect(sofa.querySelector(".check").getAttribute("aria-hidden")).toBe("true");
+    expect(sofa.querySelector(".visually-hidden").textContent).toBe(" – נמצא, found");
+    expect(sofa.querySelector('.visually-hidden [lang="en"]').textContent).toBe("found");
     expect(lamp.classList.contains("done")).toBe(false);
     expect(lamp.querySelector(".check").textContent).toBe("");
+    expect(lamp.querySelector(".visually-hidden")).toBeNull();
   });
 
   it("replaces the previous rows on re-render", () => {

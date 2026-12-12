@@ -5,10 +5,12 @@ Click or tap the objects; keyboard players move a crosshair with the arrow keys 
 
 ## Play
 
+**Play online:** https://dorkopeikin-dev.github.io/find-it/ (works on phones too)
+
 | How | Command |
 |---|---|
 | While developing (auto-reloads) | `npm run dev` |
-| One file you can double-click or share | `npm run build`, then open `dist/find-it.html` |
+| A folder you can double-click or share | `npm run build`, then open `dist/find-it.html` (keep the `rooms/` photos folder next to it) |
 
 The source `find-it.html` loads its code as JavaScript modules, which browsers block when a page is
 opened straight from disk. Opened that way it shows a notice pointing here; use one of the options above.
@@ -36,7 +38,8 @@ The browser tests (`e2e/`) load the page at phone, small-phone, landscape, table
 sizes and check that nothing scrolls sideways, the photo stays 3:2 on screen, buttons and the
 message stay visible and finger-sized, every item can be seen, English lines up under Hebrew,
 and the Next button appears on screen after a room is finished.
-Both run on every push and pull request via GitHub Actions.
+Both run on every push and pull request via GitHub Actions. Every push to `main` also rebuilds
+the game and publishes it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Layout
 
@@ -48,6 +51,7 @@ src/
     Game.js             rooms, found items, hints, winning
     HitTester.js        which object a point hits (smallest overlapping zone wins)
     geometry.js         hit-zone shrinking and point tests
+    Stopwatch.js        game timer (injectable clock) and mm:ss formatting
   data/rooms.js         the rooms: photo URL + items with zones
   ui/                   components
     Scene.js            photo, click layer, hint highlights
@@ -55,6 +59,7 @@ src/
     ItemList.js         checklist
     Controls.js         Help / Instructions / Next / Play Again
     MessageBar.js       status line
+    TimerDisplay.js     the sidebar timer; stops on the win screen
     InstructionsDialog.js
     messages.js         all player-facing text
   app/App.js            wires the rules to the components
@@ -63,9 +68,16 @@ build/singleFilePlugin.js   inlines JS/CSS into dist/find-it.html
 tests/                  Vitest suites (jsdom for UI)
 ```
 
+## Credits
+
+The Rubik font in `fonts/` is © The Rubik Project Authors, used under the SIL Open Font License 1.1
+(`fonts/OFL.txt`). It is embedded in the built game.
+
 ## Adding or editing a room
 
-Rooms live in `src/data/rooms.js`. Zones are `[x, y, width, height]` in a 1000×667 space that the
-photo is stretched to. Zones are shrunk to 80% around their centre (sides under 150 stay full size);
-where zones overlap, the smaller one wins. Run `npm test` afterwards: the room-data tests will flag
+Rooms live in `src/data/rooms.js`. Photos live in `public/rooms/` as 3:2 WebP files in two widths,
+`<name>-1600.webp` and `<name>-800.webp`; the room's `image` points at the 1600 one. Zones are
+`[x, y, width, height]` in a 1000×667 space that the photo fills. Zones are shrunk to 80% around their centre (sides under 150 stay full size);
+where zones overlap, the smaller one wins. On touch screens a tap up to 12 CSS px outside an
+object still finds the nearest one (`Scene.TOUCH_TOLERANCE_PX`), so small objects stay tappable. Run `npm test` afterwards: the room-data tests will flag
 zones outside the photo, objects that can't be clicked, or spots that match two objects.

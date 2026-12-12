@@ -27,6 +27,13 @@ export function containsPoint(rect, px, py) {
   return px >= rect.x && px <= rect.x + rect.width && py >= rect.y && py <= rect.y + rect.height;
 }
 
+/** Distance from a point to the nearest edge of a rectangle; 0 when the point is inside. */
+export function distanceToRect(rect, px, py) {
+  const dx = Math.max(rect.x - px, 0, px - (rect.x + rect.width));
+  const dy = Math.max(rect.y - py, 0, py - (rect.y + rect.height));
+  return Math.hypot(dx, dy);
+}
+
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }

@@ -2,6 +2,23 @@ import { describe, it, expect } from "vitest";
 import { ROOMS } from "../../src/data/rooms.js";
 import { HitTester } from "../../src/core/HitTester.js";
 import { SCENE_WIDTH, SCENE_HEIGHT } from "../../src/core/geometry.js";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const PUBLIC_DIR = join(process.env.FIND_IT_ROOT, "public");
+
+/** Width/height from a WebP file header (lossy VP8, lossless VP8L or extended VP8X). */
+function webpSize(buf) {
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") throw new Error("not a WebP file");
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8 ") return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === "VP8X") return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  throw new Error("unknown WebP chunk " + chunk);
+}
 
 describe("room data", () => {
   it("has rooms", () => {
@@ -9,9 +26,18 @@ describe("room data", () => {
   });
 
   describe.each(ROOMS.map((room) => [room.name, room]))("%s", (_name, room) => {
-    it("has a bilingual name and an https image", () => {
+    it("has a bilingual name and a photo shipped with the game", () => {
       expect(room.name).toMatch(/.+ \| .+/);
-      expect(room.image).toMatch(/^https:\/\//);
+      // Photos live in public/rooms so a room can't break when another website changes.
+      expect(room.image).toMatch(/^\.\/rooms\/[a-z0-9-]+-1600\.webp$/);
+      for (const width of [1600, 800]) {
+        const file = join(PUBLIC_DIR, room.image.replace("-1600.webp", `-${width}.webp`));
+        expect(existsSync(file), file).toBe(true);
+        // 3:2 like the scene, so the photo isn't stretched when it fills the stage.
+        const size = webpSize(readFileSync(file));
+        expect(size.width, file).toBe(width);
+        expect(Math.abs(size.height - (width * SCENE_HEIGHT) / SCENE_WIDTH), file).toBeLessThanOrEqual(1);
+      }
     });
 
     it("has items with unique ids and both languages", () => {

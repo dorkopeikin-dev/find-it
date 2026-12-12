@@ -16,7 +16,7 @@
 </script>
 </head>
 <body>
-<header>🔎 FIND IT | מצא את החפצים</header>
+<header><h1><span aria-hidden="true">🔎 </span><bdi lang="en" dir="ltr">FIND IT</bdi> | מצא את החפצים</h1></header>
 
 <div class="startup-notice" id="startupNotice" role="alert" hidden>
  <p>המשחק לא נטען מקובץ המקור. הפעילו <code>npm run dev</code>, או פתחו את <code>dist/find-it.html</code> אחרי <code>npm run build</code>.</p>
@@ -25,9 +25,14 @@
 
 <div class="game">
  <aside class="sidebar">
-  <div class="room-title" id="roomTitle"></div>
-  <div class="list-title" data-bilingual>מצאו את החפצים שבתמונה | Find the objects</div>
-  <div class="items" id="items"></div>
+  <h2 class="room-title" id="roomTitle"></h2>
+  <!-- Time since the game started; stops when the last room is finished -->
+  <div class="timer" id="timer" role="timer" aria-labelledby="timerLabel timerValue">
+   <span class="timer-label" id="timerLabel" data-bilingual>⏱️ זמן | Time</span>
+   <span class="timer-value" id="timerValue" dir="ltr">00:00</span>
+  </div>
+  <div class="list-title" id="listTitle" data-bilingual>מצאו את החפצים שבתמונה | Find the objects</div>
+  <ul class="items" id="items" aria-labelledby="listTitle"></ul>
   <div class="message" id="message" role="status" aria-live="polite"></div>
   <div class="controls">
    <button class="help" id="helpBtn" type="button" data-bilingual>💡 עזרה | Help</button>
@@ -40,8 +45,42 @@
 
  <main class="scene-area">
   <div class="stage">
-   <img id="photo" alt="">
+   <!-- sizes: full width when upright; otherwise the width left beside the sidebar -->
+   <img id="photo" alt="" width="1600" height="1067" decoding="async" fetchpriority="high"
+        sizes="(orientation: portrait) 100vw, calc(100vw - 230px)">
    <svg id="hotspots" viewBox="0 0 1000 667" preserveAspectRatio="none" tabindex="0" role="application" aria-label="תמונת החדר: חצים להזזת הסמן, Enter לבחירה | Room photo: arrow keys move the cursor, Enter selects"></svg>
+   <!-- Shown in place of the photo once every room is finished -->
+   <div class="win-art" id="winArt" hidden>
+    <svg viewBox="0 0 1000 667" role="img" aria-labelledby="winHe winEn winTime">
+     <circle class="win-glow" cx="500" cy="230" r="190"/>
+     <g class="win-confetti" aria-hidden="true">
+      <rect class="c-leaf" x="150" y="90" width="26" height="14" rx="3" transform="rotate(-25 163 97)"/>
+      <rect class="c-sky" x="250" y="230" width="22" height="12" rx="3" transform="rotate(35 261 236)"/>
+      <rect class="c-violet" x="190" y="380" width="24" height="13" rx="3" transform="rotate(-50 202 386)"/>
+      <rect class="c-sun" x="300" y="60" width="20" height="11" rx="3" transform="rotate(15 310 65)"/>
+      <rect class="c-sky" x="820" y="100" width="26" height="14" rx="3" transform="rotate(30 833 107)"/>
+      <rect class="c-leaf" x="730" y="250" width="22" height="12" rx="3" transform="rotate(-40 741 256)"/>
+      <rect class="c-sun" x="800" y="370" width="24" height="13" rx="3" transform="rotate(55 812 376)"/>
+      <rect class="c-violet" x="680" y="55" width="20" height="11" rx="3" transform="rotate(-15 690 60)"/>
+      <circle class="c-sun" cx="110" cy="250" r="9"/>
+      <circle class="c-violet" cx="350" cy="160" r="7"/>
+      <circle class="c-leaf" cx="890" cy="250" r="9"/>
+      <circle class="c-sky" cx="640" cy="170" r="7"/>
+     </g>
+     <g class="win-trophy">
+      <path class="t-handle" d="M405 135 C340 135 345 235 425 240 M595 135 C660 135 655 235 575 240"/>
+      <path class="t-cup" d="M395 105 H605 V160 C605 240 555 292 500 292 C445 292 395 240 395 160 Z"/>
+      <path class="t-shine" d="M430 125 V165 C430 205 445 235 465 250"/>
+      <path class="t-star" d="M500 148 L511 172 L537 175 L518 192 L523 218 L500 205 L477 218 L482 192 L463 175 L489 172 Z"/>
+      <rect class="t-cup" x="484" y="288" width="32" height="48" rx="4"/>
+      <rect class="t-cup" x="440" y="332" width="120" height="22" rx="6"/>
+      <rect class="t-plinth" x="415" y="352" width="170" height="38" rx="8"/>
+     </g>
+     <text class="win-he" id="winHe" x="500" y="482">ניצחתם!</text>
+     <text class="win-en" id="winEn" x="500" y="556" lang="en">You won!</text>
+     <text class="win-time" id="winTime" x="500" y="630"></text>
+    </svg>
+   </div>
   </div>
  </main>
 </div>

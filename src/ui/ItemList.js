@@ -1,6 +1,6 @@
-/** Sidebar checklist of the objects in the current room. */
+/** Sidebar checklist of the objects in the current room (rendered into a <ul>). */
 export class ItemList {
-  /** @param {HTMLElement} element */
+  /** @param {HTMLUListElement} element */
   constructor(element) {
     this.element = element;
   }
@@ -15,12 +15,14 @@ export class ItemList {
       ...items.map((item) => {
         const done = found.has(item.id);
 
-        const row = doc.createElement("div");
+        const row = doc.createElement("li");
         row.className = "item" + (done ? " done" : "");
         row.dataset.id = item.id;
 
+        // The tick is decoration; the state is spoken by the hidden text below.
         const check = doc.createElement("span");
         check.className = "check";
+        check.setAttribute("aria-hidden", "true");
         check.textContent = done ? "✓" : "";
 
         const text = doc.createElement("span");
@@ -31,10 +33,23 @@ export class ItemList {
 
         const en = doc.createElement("span");
         en.className = "english";
+        en.lang = "en";
         en.textContent = item.en;
 
         text.append(he, en);
         row.append(check, text);
+
+        if (done) {
+          const state = doc.createElement("span");
+          state.className = "visually-hidden";
+          // No " | " here: screen readers would say "vertical line".
+          state.append(" – נמצא, ");
+          const found = doc.createElement("span");
+          found.lang = "en";
+          found.textContent = "found";
+          state.append(found);
+          row.append(state);
+        }
         return row;
       })
     );

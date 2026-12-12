@@ -152,6 +152,24 @@ describe("Game", () => {
       expect(() => game.goToRoom(5)).toThrow(RangeError);
     });
 
+    it("chooses the next room in advance and then goes there", () => {
+      const rooms = ["a", "b", "c", "d"].map((name) => ({ name, image: name, items: [{ id: name, he: name, en: name, zones: [[0, 0, 100, 100]] }] }));
+      const g = new Game(rooms);
+      for (let i = 0; i < 3; i++) {
+        const upcoming = g.upcomingRoom;
+        expect(upcoming).not.toBe(g.room);
+        g.nextRoom();
+        expect(g.room).toBe(upcoming);
+      }
+    });
+
+    it("has no upcoming room when nothing else is left", () => {
+      game.nextRoom();
+      finishRoom(game);
+      game.nextRoom(); // back in A, the only unfinished room
+      expect(game.upcomingRoom).toBeNull();
+    });
+
     it("restart forgets finished rooms", () => {
       finishRoom(game);
       game.nextRoom();

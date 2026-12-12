@@ -56,6 +56,34 @@ describe("HitTester", () => {
     expect(tester.activeZones(new Set(["cup"])).map((z) => z.id)).toEqual(["table"]);
   });
 
+  describe("touch tolerance", () => {
+    const items = [
+      { id: "vase", zones: [[100, 100, 20, 40]] },
+      { id: "lamp", zones: [[200, 100, 20, 40]] },
+    ];
+    const tester = new HitTester(items, { hitZone: raw });
+
+    it("snaps a near miss to the closest object", () => {
+      expect(tester.pick(95, 120)).toEqual({ type: "miss" }); // mouse: exact
+      expect(tester.pick(95, 120, new Set(), 10)).toEqual({ type: "hit", id: "vase" });
+      expect(tester.pick(185, 120, new Set(), 20)).toEqual({ type: "hit", id: "lamp" }); // 15 from lamp, 65 from vase
+    });
+
+    it("still misses beyond the tolerance", () => {
+      expect(tester.pick(60, 120, new Set(), 10)).toEqual({ type: "miss" });
+    });
+
+    it("does not guess between two equally close objects", () => {
+      expect(tester.pick(160, 120, new Set(), 50)).toEqual({ type: "ambiguous", ids: ["vase", "lamp"] });
+    });
+
+    it("ignores found objects and prefers a real hit over a near one", () => {
+      expect(tester.pick(95, 120, new Set(["vase"]), 10)).toEqual({ type: "miss" });
+      const nested = new HitTester([{ id: "table", zones: [[0, 0, 400, 200]] }, ...items], { hitZone: raw });
+      expect(nested.pick(95, 120, new Set(), 10)).toEqual({ type: "hit", id: "table" }); // inside the table
+    });
+  });
+
   it("uses the shrunken hit zones by default", () => {
     const tester = new HitTester([{ id: "sofa", zones: [[0, 0, 500, 500]] }]);
     expect(tester.pick(10, 10)).toEqual({ type: "miss" }); // edge falls outside the 80% zone

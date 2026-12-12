@@ -52,10 +52,11 @@ export class Game {
 
   /**
    * Handles a click/selection at scene coordinates.
+   * @param {number} [tolerance] scene units a finger tap may miss an object by (see HitTester.pick)
    * @returns {{type:"miss"} | {type:"ambiguous", ids:string[]} | {type:"found", item:object, roomComplete:boolean}}
    */
-  selectAt(x, y) {
-    const result = this.hitTester.pick(x, y, this.found);
+  selectAt(x, y, tolerance = 0) {
+    const result = this.hitTester.pick(x, y, this.found, tolerance);
     if (result.type !== "hit") return result;
     return this.find(result.id);
   }
@@ -102,7 +103,7 @@ export class Game {
   nextRoom() {
     const choices = this.#otherUnfinishedRooms();
     if (choices.length) {
-      this.#enter(this.#pick(choices));
+      this.#enter(choices.includes(this.upcomingIndex) ? this.upcomingIndex : this.#pick(choices));
       return "room";
     }
     if (this.completed.size === this.rooms.length) {
@@ -121,9 +122,17 @@ export class Game {
     this.#enter(index);
   }
 
+  /**
+   * The room Next/Skip will go to, chosen in advance so its photo can be preloaded;
+   * null when there's no other unfinished room.
+   */
+  get upcomingRoom() {
+    return this.upcomingIndex === null ? null : this.rooms[this.upcomingIndex];
+  }
+
   #pick(indices) {
     const i = Math.floor(this.random() * indices.length);
-    return indices[Math.min(Math.max(i, 0), indices.length - 1)];
+    return indices[Number.isFinite(i) ? Math.min(Math.max(i, 0), indices.length - 1) : 0];
   }
 
   #enter(index) {
@@ -131,5 +140,7 @@ export class Game {
     this.found = new Set();
     this.hintPosition = 0;
     this.hitTester = new HitTester(this.room.items);
+    const choices = this.#otherUnfinishedRooms();
+    this.upcomingIndex = choices.length ? this.#pick(choices) : null;
   }
 }

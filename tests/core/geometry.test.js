@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toHitZone, containsPoint, clamp, HIT_AREA_SCALE, MIN_SHRINK_SIZE } from "../../src/core/geometry.js";
+import { toHitZone, containsPoint, distanceToRect, clamp, HIT_AREA_SCALE, MIN_SHRINK_SIZE } from "../../src/core/geometry.js";
 
 describe("toHitZone", () => {
   it("shrinks large zones around their centre", () => {
@@ -39,6 +39,19 @@ describe("containsPoint", () => {
   it("rejects points outside", () => {
     expect(containsPoint(rect, 9.9, 15)).toBe(false);
     expect(containsPoint(rect, 15, 30.1)).toBe(false);
+  });
+});
+
+describe("distanceToRect", () => {
+  const rect = { x: 10, y: 10, width: 20, height: 20 };
+  it("is 0 inside or on the edge", () => {
+    expect(distanceToRect(rect, 15, 15)).toBe(0);
+    expect(distanceToRect(rect, 30, 10)).toBe(0);
+  });
+  it("measures straight out from a side, and diagonally from a corner", () => {
+    expect(distanceToRect(rect, 5, 20)).toBe(5);
+    expect(distanceToRect(rect, 20, 36)).toBe(6);
+    expect(distanceToRect(rect, 33, 34)).toBe(5); // 3-4-5 from the corner (30,30)
   });
 });
 

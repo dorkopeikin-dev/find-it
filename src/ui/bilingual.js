@@ -22,6 +22,7 @@ export function setBilingual(element, text) {
   const en = doc.createElement("bdi");
   en.className = "en";
   en.dir = "ltr";
+  en.lang = "en"; // screen readers switch to an English voice for this half
   en.textContent = text.slice(index + SEPARATOR.length);
 
   element.replaceChildren(he, SEPARATOR, en);

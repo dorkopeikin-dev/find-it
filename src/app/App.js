@@ -8,13 +8,16 @@ import { RoomMenu } from "../ui/RoomMenu.js";
 import { MSG } from "../ui/messages.js";
 import { setBilingual, isolateBilingualLabels } from "../ui/bilingual.js";
 import { fitStage } from "../ui/fitStage.js";
+import { Stopwatch } from "../core/Stopwatch.js";
+import { TimerDisplay } from "../ui/TimerDisplay.js";
 
 /** Connects the Game rules to the page components. */
 export class App {
   /**
    * @param {Document} doc a document containing the find-it.html markup
    * @param {Array} rooms
-   * @param {{random?: () => number}} [options] passed to Game (tests fix the room order)
+   * @param {{random?: () => number, now?: () => number}} [options] random goes to Game (tests fix the
+   *   room order); now is the timer's clock in milliseconds (tests move it by hand)
    */
   constructor(doc, rooms, options = {}) {
     const $ = (id) => {
@@ -27,6 +30,9 @@ export class App {
     isolateBilingualLabels(doc);
     fitStage($("photo").parentElement, $("photo").parentElement.parentElement);
     this.title = $("roomTitle");
+    this.winArt = $("winArt");
+    this.winTime = $("winTime");
+    this.timer = new TimerDisplay($("timerValue"), new Stopwatch(options.now));
     this.items = new ItemList($("items"));
     this.message = new MessageBar($("message"));
     this.dialog = new InstructionsDialog({ overlay: $("overlay"), text: $("dialogText"), close: $("closeDialog") });
@@ -47,13 +53,14 @@ export class App {
     this.scene = new Scene(
       { photo: $("photo"), svg: $("hotspots") },
       {
-        onSelect: (x, y) => this.selectAt(x, y),
+        onSelect: (x, y, tolerance) => this.selectAt(x, y, tolerance),
         onImageError: () => this.onImageError(),
       }
     );
   }
 
   start() {
+    this.timer.start();
     this.renderRoom();
   }
 
@@ -62,9 +69,28 @@ export class App {
     this.renderTitle();
     this.message.show(MSG.goodLuck);
     this.controls.setRestartVisible(false);
+    this.winArt.hidden = true;
     this.scene.setVisible(true);
     this.scene.setImage(game.room.image, game.room.name);
     this.refresh();
+    this.preloadUpcoming();
+  }
+
+  /** Fetches the next room's photo once the current one is on screen, so it doesn't compete with it. */
+  preloadUpcoming() {
+    const photo = this.scene.photo;
+    // Only one pending handler: one left from a photo that never loaded must not pile up.
+    if (this.pendingPreload) photo.removeEventListener("load", this.pendingPreload);
+    this.pendingPreload = null;
+
+    const upcoming = this.game.upcomingRoom;
+    if (!upcoming) return;
+    if (photo.complete && photo.naturalWidth) return this.scene.preload(upcoming.image);
+    this.pendingPreload = () => {
+      this.pendingPreload = null;
+      if (this.game.upcomingRoom === upcoming) this.scene.preload(upcoming.image);
+    };
+    photo.addEventListener("load", this.pendingPreload, { once: true });
   }
 
   renderTitle() {
@@ -88,9 +114,9 @@ export class App {
     else this.controls.hideNext();
   }
 
-  selectAt(x, y) {
+  selectAt(x, y, tolerance = 0) {
     if (this.game.won) return;
-    const result = this.game.selectAt(x, y);
+    const result = this.game.selectAt(x, y, tolerance);
 
     if (result.type === "miss") {
       this.scene.showFeedback(x, y, "miss");
@@ -150,10 +176,14 @@ export class App {
       return this.message.show(MSG.lastRoomLeft);
     }
 
+    // Replaying a room after winning doesn't restart the clock, so the first finishing time stays.
+    const time = this.timer.stop();
     setBilingual(this.title, MSG.wonTitle);
     this.scene.setVisible(false);
+    this.winTime.textContent = "⏱️ " + time;
+    this.winArt.hidden = false;
     this.items.clear();
-    this.message.show(MSG.wonMessage(this.game.roomCount));
+    this.message.show(MSG.wonMessage(this.game.roomCount, time));
     this.controls.hideNext();
     this.controls.setRestartVisible(true);
   }
@@ -161,6 +191,7 @@ export class App {
   restart() {
     this.scene.clearHint();
     this.game.restart();
+    this.timer.start();
     this.renderRoom();
   }
 }

@@ -11,11 +11,23 @@ const shown = (id) => $(id).style.display === "block";
 
 describe("App (whole page)", () => {
   let app;
+  let clock; // the timer's clock, moved by hand
 
   beforeEach(() => {
     loadPageMarkup();
-    app = new App(document, TEST_ROOMS, { random: () => 0 }); // random 0 → rooms in list order
+    clock = { t: 0 };
+    // random 0 → rooms in list order
+    app = new App(document, TEST_ROOMS, { random: () => 0, now: () => clock.t });
     app.start();
+  });
+
+  it("starts the timer at 00:00 and counts up", () => {
+    expect($("timerValue").textContent).toBe("00:00");
+    expect($("timer").getAttribute("role")).toBe("timer");
+    expect($("timerLabel").querySelector(".en").textContent).toBe("Time");
+    clock.t = 61_000;
+    app.timer.render();
+    expect($("timerValue").textContent).toBe("01:01");
   });
 
   it("renders the first room", () => {
@@ -45,6 +57,29 @@ describe("App (whole page)", () => {
     expect($("roomTitle").querySelector("bdi.en").textContent).toBe("Room A (✓ 0/2)");
     expect($("message").querySelector("bdi.en").textContent).toBe("Good luck!");
     expect($("message").querySelector("bdi.en").dir).toBe("ltr");
+  });
+
+  it("preloads the next room's photo after the current one loads", () => {
+    expect(app.scene.preloaded).toBeUndefined(); // not while the current photo is still loading
+    $("photo").dispatchEvent(new Event("load"));
+    expect(app.scene.preloaded.getAttribute("src")).toBe("https://example.test/b.jpg");
+    $("next").click();
+    expect($("photo").getAttribute("src")).toBe("https://example.test/b.jpg");
+  });
+
+  it("keeps only one pending preload handler when photos never load", () => {
+    const photo = $("photo");
+    const add = vi.spyOn(photo, "addEventListener");
+    const remove = vi.spyOn(photo, "removeEventListener");
+    app.restart();
+    app.restart();
+    // Each restart removes the handler left by the previous room before adding its own.
+    const added = add.mock.calls.filter(([type]) => type === "load");
+    const removed = remove.mock.calls.filter(([type]) => type === "load");
+    expect(added).toHaveLength(2);
+    expect(removed).toHaveLength(2); // the handler from start(), then the first restart's
+    expect(removed[1][1]).toBe(added[0][1]);
+    expect(app.pendingPreload).toBe(added[1][1]); // only the latest is still waiting
   });
 
   it("describes the photo for screen readers", () => {
@@ -133,6 +168,15 @@ describe("App (whole page)", () => {
       expect($("roomTitle").textContent).toBe("חדר א | Room A (✓ 2/2)");
       expect(shown("restart")).toBe(false);
       expect($("photo").style.display).toBe("block");
+      expect($("winArt").hidden).toBe(true);
+
+      // Replaying doesn't restart the clock: winning again shows the first finishing time
+      const firstTime = $("timerValue").textContent;
+      clock.t += 60_000;
+      $("next").click();
+      expect($("winArt").hidden).toBe(false);
+      expect($("timerValue").textContent).toBe(firstTime);
+      expect(message()).toBe(MSG.wonMessage(2, firstTime));
     });
 
     it("traps Tab inside the menu and closes on Escape", () => {
@@ -203,22 +247,40 @@ describe("App (whole page)", () => {
     app.selectAt(700, 450);
     $("next").click();
     app.selectAt(250, 250);
+    clock.t = 125_000; // finished after 2 minutes 5 seconds
     $("next").click();
 
     expect($("roomTitle").textContent).toBe(MSG.wonTitle);
-    expect(message()).toBe(MSG.wonMessage(2));
+    expect(message()).toBe(MSG.wonMessage(2, "02:05"));
     expect($("photo").style.display).toBe("none");
+    // The bilingual win picture takes the photo's place, with the final time
+    expect($("winArt").hidden).toBe(false);
+    expect($("winArt").querySelector("svg").getAttribute("aria-labelledby")).toBe("winHe winEn winTime");
+    expect($("winTime").textContent).toBe("⏱️ 02:05");
+    // The sidebar timer stopped at the same time
+    clock.t = 999_000;
+    app.timer.render();
+    expect($("timerValue").textContent).toBe("02:05");
+    expect($("winHe").textContent).toBe("ניצחתם!");
+    expect($("winEn").textContent).toBe("You won!");
+    expect($("winEn").getAttribute("lang")).toBe("en");
     expect(document.querySelectorAll("#items .item")).toHaveLength(0);
     expect(shown("restart")).toBe(true);
     expect(shown("next")).toBe(false);
 
     app.selectAt(250, 250); // clicks after winning do nothing
-    expect(message()).toBe(MSG.wonMessage(2));
+    expect(message()).toBe(MSG.wonMessage(2, "02:05"));
 
     $("restart").click();
     expect($("roomTitle").textContent).toBe("חדר א | Room A (✓ 0/2)");
     expect(shown("restart")).toBe(false);
     expect($("photo").style.display).toBe("block");
+    expect($("winArt").hidden).toBe(true);
+    // Play Again starts the clock from zero
+    expect($("timerValue").textContent).toBe("00:00");
+    clock.t += 7000;
+    app.timer.render();
+    expect($("timerValue").textContent).toBe("00:07");
   });
 
   it("Help highlights the next unfound item", () => {
